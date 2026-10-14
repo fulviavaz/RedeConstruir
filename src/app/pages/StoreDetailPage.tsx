@@ -1,49 +1,34 @@
 import { useParams, useNavigate } from 'react-router';
 import { motion } from 'motion/react';
-import { 
-  MapPin, 
-  Phone, 
-  Clock, 
-  Package, 
-  Award, 
+import {
+  MapPin,
+  Phone,
   ArrowLeft,
   ExternalLink,
   MessageCircle,
-  Facebook,
-  Instagram
 } from 'lucide-react';
 import { Breadcrumb } from '../components/Breadcrumb';
 import { Button } from '../components/Button';
-import { StoreInfoCard } from '../components/StoreInfoCard';
-import { getStoreBySlug } from '../data/stores';
+import { getStoreByStoreSlug } from '../data/stores';
 
 export function StoreDetailPage() {
-  const { cidade } = useParams<{ cidade: string }>();
+  const { cidade, loja } = useParams<{ cidade: string; loja: string }>();
   const navigate = useNavigate();
-  const store = cidade ? getStoreBySlug(cidade) : undefined;
+  const store = cidade && loja ? getStoreByStoreSlug(cidade, loja) : undefined;
 
   if (!store) {
     return (
       <div className="min-h-screen bg-white pt-24 flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-[#0A3D91] mb-4">Loja não encontrada</h2>
-          <Button onClick={() => navigate('/lojas/sao-paulo')}>
-            Voltar para Lojas
-          </Button>
+          <Button onClick={() => navigate('/')}>Voltar para Lojas</Button>
         </div>
       </div>
     );
   }
 
-  const breadcrumbItems = [
-    { label: 'Home', href: '/' },
-    { label: 'Nossas Lojas', href: '/lojas/sao-paulo' },
-    { label: 'São Paulo', href: '/lojas/sao-paulo' },
-    { label: store.city }
-  ];
-
   const handleWhatsApp = () => {
-    window.open(`https://wa.me/${store.whatsapp}`, '_blank');
+    if (store.whatsapp) window.open(`https://wa.me/${store.whatsapp}`, '_blank');
   };
 
   const handleDirections = () => {
@@ -51,224 +36,169 @@ export function StoreDetailPage() {
     window.open(`https://www.google.com/maps/search/?api=1&query=${address}`, '_blank');
   };
 
+  const backPath = `/${cidade}`;
+
+  const breadcrumbItems = [
+    { label: 'Home', href: '/' },
+    { label: 'Nossas Lojas', href: '/' },
+    { label: store.city, href: backPath },
+    { label: store.neighborhood ?? store.city }
+  ];
+
   return (
     <div className="min-h-screen bg-white pt-24">
-      {/* Header Section */}
+      {/* Header */}
       <section className="py-12 px-8 bg-gradient-to-br from-white to-[#F0F5FF]">
-        <div className="max-w-[1440px] mx-auto">
+        <div className="max-w-[1200px] mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.5 }}
           >
             <Breadcrumb items={breadcrumbItems} />
-            
+
             <button
-              onClick={() => navigate('/lojas/sao-paulo')}
-              className="flex items-center gap-2 text-[#0A3D91] hover:text-[#FFC400] transition-colors mb-6 font-semibold"
+              onClick={() => navigate(backPath)}
+              className="flex items-center gap-2 text-[#0A3D91] hover:text-[#FFC400] transition-colors mb-6 font-semibold mt-2"
             >
               <ArrowLeft className="w-5 h-5" />
-              Voltar para Lojas
+              Voltar para {store.city}
             </button>
+
+            <h1 className="text-[#0A3D91]">{store.city}</h1>
+            {store.neighborhood && (
+              <p className="text-xl text-gray-500 font-medium mt-1">{store.neighborhood}</p>
+            )}
+            <div className="w-20 h-1 bg-[#FFC400] mt-3" />
           </motion.div>
         </div>
       </section>
 
-      {/* Store Details Section */}
-      <section className="py-12 px-8 bg-white">
-        <div className="max-w-[1440px] mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12">
-            {/* Left Column - Store Info */}
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2, duration: 0.6 }}
-            >
-              <h1 className="text-[#0A3D91] mb-6">{store.name}</h1>
-              
-              <div className="space-y-4 mb-8">
-                <div className="flex items-start gap-3">
-                  <MapPin className="w-6 h-6 text-[#FFC400] flex-shrink-0 mt-1" />
-                  <div>
-                    <p className="font-semibold text-gray-900">Endereço</p>
-                    <p className="text-gray-600">{store.address}</p>
-                  </div>
+      {/* Contact card */}
+      <section className="py-12 px-8 bg-[#F8FAFC]">
+        <div className="max-w-[900px] mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden"
+          >
+            {/* Contact icons row */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-gray-100 py-8 px-4">
+              <div className="flex flex-col items-center text-center gap-2 px-4 pb-6 sm:pb-0">
+                <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
+                  <MapPin className="w-6 h-6 text-red-500" />
                 </div>
-                
-                <div className="flex items-start gap-3">
-                  <Phone className="w-6 h-6 text-[#FFC400] flex-shrink-0 mt-1" />
-                  <div>
-                    <p className="font-semibold text-gray-900">Telefone</p>
-                    <a href={`tel:${store.phone}`} className="text-[#0A3D91] hover:text-[#FFC400] transition-colors">
-                      {store.phone}
-                    </a>
-                  </div>
-                </div>
+                <p className="font-semibold text-gray-900 text-sm">Endereço</p>
+                <p className="text-gray-600 text-sm leading-snug">{store.address}</p>
+                <button
+                  onClick={handleDirections}
+                  className="mt-1 text-xs text-[#0A3D91] hover:text-[#FFC400] underline transition-colors"
+                >
+                  Ver no mapa
+                </button>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button onClick={handleWhatsApp}>
-                  <MessageCircle className="w-5 h-5" />
-                  Falar no WhatsApp
-                </Button>
-                <Button variant="secondary" onClick={handleDirections}>
-                  <ExternalLink className="w-5 h-5" />
-                  Traçar Rota
-                </Button>
-              </div>
-            </motion.div>
-
-            {/* Right Column - Map */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.4, duration: 0.6 }}
-            >
-              <div className="relative h-[400px] bg-gray-100 rounded-xl overflow-hidden shadow-lg">
-                {/* Map Placeholder */}
-                <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#0A3D91]/10 to-[#FFC400]/10">
-                  <div className="text-center">
-                    <MapPin className="w-16 h-16 text-[#FFC400] mx-auto mb-4" />
-                    <p className="text-gray-600 mb-4">Mapa da Localização</p>
-                    <button
-                      onClick={handleDirections}
-                      className="inline-flex items-center gap-2 px-6 py-3 bg-white rounded-lg shadow-md hover:shadow-lg transition-all text-[#0A3D91] font-semibold"
-                    >
-                      <ExternalLink className="w-5 h-5" />
-                      Abrir no Google Maps
-                    </button>
-                  </div>
+              <div className="flex flex-col items-center text-center gap-2 px-4 py-6 sm:py-0">
+                <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                  <MessageCircle className="w-6 h-6 text-green-500" />
                 </div>
-                
-                {/* Yellow location indicator */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full">
-                  <motion.div
-                    animate={{ y: [0, -10, 0] }}
-                    transition={{ repeat: Infinity, duration: 2 }}
-                    className="relative"
+                <p className="font-semibold text-gray-900 text-sm">WhatsApp</p>
+                {store.whatsapp ? (
+                  <div className="flex flex-col items-center gap-1">
+                    {[store.whatsapp, ...(store.whatsappExtra ?? [])].map((num) => (
+                      <button
+                        key={num}
+                        onClick={() => window.open(`https://wa.me/${num}`, '_blank')}
+                        className="text-gray-600 text-sm hover:text-green-600 transition-colors"
+                      >
+                        {num.replace('55', '').replace(/(\d{2})(\d{4,5})(\d{4})/, '($1) $2-$3')}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-gray-400 text-sm">—</p>
+                )}
+              </div>
+
+              <div className="flex flex-col items-center text-center gap-2 px-4 pt-6 sm:pt-0">
+                <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
+                  <Phone className="w-6 h-6 text-blue-500" />
+                </div>
+                <p className="font-semibold text-gray-900 text-sm">Telefone Fixo</p>
+                {store.phone ? (
+                  <a
+                    href={`tel:${store.phone}`}
+                    className="text-gray-600 text-sm hover:text-[#0A3D91] transition-colors"
                   >
-                    <MapPin className="w-12 h-12 text-[#FFC400] drop-shadow-lg" fill="#FFC400" />
-                  </motion.div>
-                </div>
+                    {store.phone}
+                  </a>
+                ) : (
+                  <p className="text-gray-400 text-sm">—</p>
+                )}
               </div>
-            </motion.div>
-          </div>
+            </div>
+
+            {/* City / neighborhood banner */}
+            <div className="bg-[#0A3D91] text-white text-center py-3 font-bold text-lg tracking-wide">
+              {store.neighborhood ?? store.city} – SP
+            </div>
+
+            {/* Map placeholder */}
+            <div className="relative h-52 bg-gradient-to-br from-[#0A3D91]/10 to-[#FFC400]/10 flex items-center justify-center">
+              <button
+                onClick={handleDirections}
+                className="flex items-center gap-2 px-5 py-2.5 bg-white rounded-lg shadow hover:shadow-md transition-all text-[#0A3D91] font-semibold text-sm"
+              >
+                <ExternalLink className="w-4 h-4" />
+                Abrir no Google Maps
+              </button>
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full pointer-events-none">
+                <motion.div animate={{ y: [0, -8, 0] }} transition={{ repeat: Infinity, duration: 2 }}>
+                  <MapPin className="w-10 h-10 text-red-500 drop-shadow-lg" fill="#ef4444" />
+                </motion.div>
+              </div>
+            </div>
+
+            {/* Action buttons */}
+            <div className="flex gap-3 p-5">
+              {store.whatsapp && (
+                <button
+                  onClick={handleWhatsApp}
+                  className="flex-1 flex items-center justify-center gap-2 px-6 py-4 rounded-lg bg-[#25D366] hover:bg-[#1ebe5d] text-white font-semibold transition-colors duration-200"
+                >
+                  <MessageCircle className="w-5 h-5" />
+                  WhatsApp
+                </button>
+              )}
+              <button
+                onClick={handleDirections}
+                className="flex-1 flex items-center justify-center gap-2 px-6 py-4 rounded-lg bg-[#0A3D91] hover:bg-[#0B4BA8] text-white font-semibold transition-colors duration-200"
+              >
+                <ExternalLink className="w-5 h-5" />
+                Traçar Rota
+              </button>
+            </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Additional Info Section */}
-      <section className="py-16 px-8 bg-[#F8FAFC]">
-        <div className="max-w-[1440px] mx-auto">
-          <div className="grid md:grid-cols-2 gap-6">
-            {/* Hours */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-            >
-              <StoreInfoCard icon={Clock} title="Horário de Funcionamento">
-                <p>{store.hours}</p>
-              </StoreInfoCard>
-            </motion.div>
-
-            {/* Services */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-            >
-              <StoreInfoCard icon={Package} title="Serviços Oferecidos">
-                <ul className="space-y-2">
-                  {store.services.map((service, index) => (
-                    <li key={index} className="flex items-center gap-2">
-                      <div className="w-1.5 h-1.5 bg-[#FFC400] rounded-full"></div>
-                      {service}
-                    </li>
-                  ))}
-                </ul>
-              </StoreInfoCard>
-            </motion.div>
-
-            {/* Specialties */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.3 }}
-            >
-              <StoreInfoCard icon={Award} title="Especialidades">
-                <div className="flex flex-wrap gap-2">
-                  {store.specialties.map((specialty, index) => (
-                    <span
-                      key={index}
-                      className="px-3 py-1.5 bg-[#0A3D91]/10 text-[#0A3D91] rounded-full text-sm font-medium"
-                    >
-                      {specialty}
-                    </span>
-                  ))}
-                </div>
-              </StoreInfoCard>
-            </motion.div>
-
-            {/* Social Media */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.4 }}
-            >
-              <StoreInfoCard icon={MessageCircle} title="Redes Sociais">
-                <div className="flex gap-4">
-                  {store.social.facebook && (
-                    <a
-                      href={store.social.facebook}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-4 py-2 bg-[#0A3D91] text-white rounded-lg hover:bg-[#FFC400] hover:text-[#0A3D91] transition-colors"
-                    >
-                      <Facebook className="w-5 h-5" />
-                      Facebook
-                    </a>
-                  )}
-                  {store.social.instagram && (
-                    <a
-                      href={store.social.instagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-4 py-2 bg-[#0A3D91] text-white rounded-lg hover:bg-[#FFC400] hover:text-[#0A3D91] transition-colors"
-                    >
-                      <Instagram className="w-5 h-5" />
-                      Instagram
-                    </a>
-                  )}
-                </div>
-              </StoreInfoCard>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
+      {/* CTA */}
       <section className="py-16 px-8 bg-gradient-to-br from-[#0A3D91] to-[#0B4BA8] text-white">
-        <div className="max-w-[1440px] mx-auto text-center">
+        <div className="max-w-[1200px] mx-auto text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <h2 className="mb-4">Gostou do que viu?</h2>
+            <h2 className="mb-4">Quer fazer parte da Rede?</h2>
             <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
-              Entre em contato com a {store.name} e descubra como podemos ajudar seu projeto.
+              Associe sua loja e cresça junto com a Rede Construir.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button onClick={handleWhatsApp}>
-                <MessageCircle className="w-5 h-5" />
-                Falar no WhatsApp
-              </Button>
+              <Button onClick={() => navigate('/#associado')}>Seja um Associado</Button>
               <button
-                onClick={() => navigate('/lojas/sao-paulo')}
+                onClick={() => navigate('/')}
                 className="px-8 py-4 border-2 border-white text-white hover:bg-white hover:text-[#0A3D91] rounded-lg font-semibold transition-all duration-200"
               >
                 Ver Outras Lojas

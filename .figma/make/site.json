@@ -1,0 +1,10 @@
+{
+  "description": "Connects construction material retailers to a supportive network, offering resources, marketing, and growth opportunities for business expansion.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

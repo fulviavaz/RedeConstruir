@@ -1,7 +1,5 @@
 import { Phone, Mail, MapPinned, Facebook, Instagram, Youtube } from 'lucide-react';
 import { Link } from 'react-router';
-import logo from 'figma:asset/7930bdc3b0148d6ab811d7b2d0855f5c705ea70d.png';
-
 export function Footer() {
   return (
     <footer className="bg-[#0A3D91] text-white py-16 px-8">
@@ -10,7 +8,9 @@ export function Footer() {
           {/* Column 1 - Brand */}
           <div>
             <Link to="/" className="inline-block mb-4">
-              <img src={logo} alt="Rede Construir" className="h-10" />
+              <span className="text-white font-bold text-xl tracking-wide">
+                <span className="text-[#FFC400]">Rede</span> Construir
+              </span>
             </Link>
             <p className="text-white/70 leading-relaxed">
               Fortalecendo lojistas e construindo resultados desde 1997.

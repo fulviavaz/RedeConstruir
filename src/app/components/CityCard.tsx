@@ -19,7 +19,7 @@ export function CityCard({ city, slug, storeCount, index }: CityCardProps) {
       whileHover={{ y: -6, scale: 1.02 }}
       className="rounded-xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-250"
     >
-      <Link to={`/lojas/sao-paulo/${slug}`} className="block">
+      <Link to={`/${slug}`} className="block">
         {/* Header azul */}
         <div className="bg-[#0A3D91] hover:bg-[#083170] transition-colors px-6 py-4">
           <h3 className="text-white font-semibold flex items-center gap-2">
