@@ -142,17 +142,6 @@ export const stores: Store[] = [
     social: {}, coordinates: { lat: -23.9826, lng: -48.8756 }
   },
 
-  // ── ITATINGA ──────────────────────────────────────────────────────────────
-  {
-    id: 'itatinga-1',
-    name: 'Rede Construir Itatinga', city: 'Itatinga',
-    slug: 'itatinga', storeSlug: 'benedito-dias', label: 'Itatinga',
-    address: 'R. Benedito Dias Almeida, 276, Centro, Itatinga - SP, 18690-000',
-    phone: '(14)3848-9300', whatsapp: '5514998245511',
-    hours: defaultHours, services: defaultServices, specialties: defaultSpecialties,
-    social: {}, coordinates: { lat: -23.1060, lng: -48.6131 }
-  },
-
   // ── JACAREÍ ───────────────────────────────────────────────────────────────
   {
     id: 'jacarei-1',
